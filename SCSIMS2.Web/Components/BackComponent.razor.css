@@ -1,0 +1,29 @@
+﻿#back-btn-div {
+    margin-bottom: 10px;
+}
+
+#back-btn-div button {
+    background: transparent;
+    color: #0f0;
+    outline: none;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+@media (max-width: 1025px) {
+    #back-btn-div button {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 769px) {
+    #back-btn-div button {
+        font-size: 10px;
+    }
+}
+
+@media (max-width: 426px) {
+    #back-btn-div button {
+        font-size: 9px;
+    }
+}

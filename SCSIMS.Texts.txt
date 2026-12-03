@@ -1,0 +1,19 @@
+- Endpoint for getting all of the student data
+- Endpoint for getting a specific student data based on ID
+- Endpoint for updating a specific student data based on ID
+- Endpoint for adding a new student data
+- Endpoint for deleting a specific student data based on ID
+- There is currently nothing to see here.
+- About the Software Application
+- A page where some tools can be found
+- The Information of Student 00005
+- Are you sure you want to delete this?
+- The Information of Students
+- The Information of Courses
+- The Information of Grades
+- The Information of Attendance of the Students
+- The Information of Fees
+- Your Information
+- Failed to Delete
+- Deleted Successfully
+- Deleting Canceled

@@ -1,0 +1,13 @@
+﻿<div id="back-btn-div">
+    <button title="Back" @onclick="Back">&nbsp;‥&nbsp;</button>
+</div>
+
+@code {
+    [Inject]
+    public IJSRuntime? JSRuntime { get; set; }
+
+    private void Back()
+    {
+        JSRuntime?.InvokeVoidAsync("backPage");
+    }
+}

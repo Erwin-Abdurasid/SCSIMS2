@@ -1,0 +1,139 @@
+﻿#mess-modal {
+    z-index: 100;
+    height: 0;
+    width: 30vw;
+    border-radius: 10px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: #0f0;
+    color: rgba(0, 0, 0, 0.8);
+    box-shadow: 1px 5px 5px rgba(0, 0, 0, 0.3), -1px -1px 5px rgba(0, 0, 0, 0.3);
+    font-size: 0.8rem;
+}
+
+#mess-modal.active {
+    height: auto;
+}
+
+.mess-modal-title {
+    display: none;
+    text-align: center;
+    margin: 20px;
+    font-weight: bold;
+}
+
+#mess-modal.active .mess-modal-title {
+    display: block;
+}
+
+.mess-modal-body {
+    display: none;
+    justify-content: center;
+    align-items: center;
+    margin: 20px;
+}
+
+#mess-modal.active .mess-modal-body {
+    display: flex;
+}
+
+.mess-modal-btn {
+    display: none;
+    justify-content: space-evenly;
+    margin: 20px;
+}
+
+#mess-modal.active .mess-modal-btn {
+    display: flex;
+}
+
+.mess-modal-btn button {
+    display: none;
+    padding: 5px;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #0f0;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+#mess-modal.active .mess-modal-btn button {
+    display: block;
+}
+
+.mess-modal-btn button:hover {
+    transform: scale(1.1);
+}
+
+@media (max-width: 1025px) {
+    #mess-modal {
+        font-size: 0.7rem;
+        width: 40vw;
+    }
+
+    .mess-modal-title {
+        margin: 18px;
+    }
+
+    .mess-modal-body {
+        margin: 18px;
+    }
+
+    .mess-modal-btn {
+        margin: 18px;
+    }
+
+    .mess-modal-btn button {
+        padding: 4px;
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 769px) {
+    #mess-modal {
+        font-size: 0.6rem;
+        width: 50vw;
+    }
+
+    .mess-modal-title {
+        margin: 15px;
+    }
+
+    .mess-modal-body {
+        margin: 15px;
+    }
+
+    .mess-modal-btn {
+        margin: 15px;
+    }
+
+    .mess-modal-btn button {
+        padding: 3px;
+        font-size: 0.6rem;
+    }
+}
+
+@media (max-width: 426px) {
+    #mess-modal {
+        font-size: 0.5rem;
+        width: 60vw;
+    }
+
+    .mess-modal-title {
+        margin: 13px;
+    }
+
+    .mess-modal-body {
+        margin: 13px;
+    }
+
+    .mess-modal-btn {
+        margin: 13px;
+    }
+
+    .mess-modal-btn button {
+        padding: 2px;
+        font-size: 0.5rem;
+    }
+}

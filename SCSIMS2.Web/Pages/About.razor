@@ -1,0 +1,52 @@
+﻿@page "/about"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.ABOUT</PageTitle>
+
+<BackComponent />
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+    <br />
+}
+
+<h1>About Page</h1>
+<br />
+
+<div class="just-text">
+    There is currently nothing to see here.
+</div>
+
+@code {
+    private string? ErrorMessage { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        await SetMainBodyFooter();
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.SetMainBodyFooterMessage("About the Software Application");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

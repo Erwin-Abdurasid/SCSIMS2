@@ -1,0 +1,32 @@
+﻿@implements IAsyncDisposable
+
+<span class="sub-text">
+    @Message
+</span>
+
+@code {
+    private string? Message { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Message ??= "";
+        MainBodyMngrSrvc?.SetOnSignalingToGetMainBodyFooterMessageHandler(SetMessage);
+    }
+
+    private void SetMessage(object? sender, EventArgs e)
+    {
+        Message = MainBodyMngrSrvc?.GetMainBodyFooterMessage() ?? "";
+        StateHasChanged();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        MainBodyMngrSrvc?.UnsetOnSignalingToGetMainBodyFooterMessageHandler(SetMessage);
+        Message = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

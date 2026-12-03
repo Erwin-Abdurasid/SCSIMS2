@@ -1,0 +1,109 @@
+﻿#notiffy {
+    z-index: 100;
+    display: flex;
+    height: 0;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0;
+    position: fixed;
+    top: 7%;
+    right: 6%;
+    border-radius: 5px;
+    gap: 20px;
+    box-shadow: 1px 5px 5px rgba(0, 0, 0, 0.3), -1px -1px 5px rgba(0, 0, 0, 0.3);
+    font-size: 0.8rem;
+}
+
+#notiffy.active {
+    height: auto;
+    padding: 10px 20px;
+}
+
+.success-bg {
+    background-color: #0f0;
+    color: rgba(0, 0, 0, 0.8);
+}
+
+.failed-bg {
+    background-color: #f00;
+    color: yellow;
+}
+
+.canceled-bg {
+    background-color: #00f;
+    color: white;
+}
+
+.notiffy-mess {
+    display: none;
+}
+
+#notiffy.active .notiffy-mess {
+    display: block;
+}
+
+.notiffy-close {
+    display: none;
+}
+
+#notiffy.active .notiffy-close {
+    display: block;
+}
+
+#close-btn {
+    float: right;
+    border: none;
+    background: none;
+    color: crimson;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 1rem;
+    display: none;
+}
+
+#close-btn:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+#notiffy.active .notiffy-close #close-btn {
+    display: block;
+}
+
+.failed-bg #close-btn {
+    color: yellow;
+}
+
+
+@media (max-width: 1025px) {
+    #notiffy {
+        font-size: 0.7rem;
+    }
+
+    #notiffy.active {
+        padding: 9px 18px;
+    }
+}
+
+@media (max-width: 769px) {
+    #notiffy {
+        font-size: 0.6rem;
+    }
+
+    #notiffy.active {
+        padding: 8px 16px;
+    }
+}
+
+@media (max-width: 426px) {
+    #notiffy {
+        font-size: 0.5rem;
+    }
+
+    #notiffy.active {
+        padding: 7px 14px;
+    }
+
+    #close-btn {
+        font-size: 0.6rem;
+    }
+}

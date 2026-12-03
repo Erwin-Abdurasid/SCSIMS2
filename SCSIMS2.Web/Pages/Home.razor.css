@@ -1,0 +1,27 @@
+﻿#secret-nav-list {
+    list-style: none;
+}
+
+.secret-nav {
+    text-decoration: none;
+    color: #0f0;
+    font-size: 0.8rem;
+}
+
+@media (max-width: 1025px) {
+    .secret-nav {
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 769px) {
+    .secret-nav {
+        font-size: 0.6rem;
+    }
+}
+
+@media (max-width: 426px) {
+    .secret-nav {
+        font-size: 0.5rem;
+    }
+}

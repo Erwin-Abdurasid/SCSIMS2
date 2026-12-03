@@ -1,0 +1,134 @@
+﻿@implements IAsyncDisposable
+
+<div id="notiffy" class="@(IsActive ? "active" : "") @BgColorClass">
+    <div class="notiffy-mess">@Message</div>
+    <div class="notiffy-close">
+        <button id="close-btn" @onclick="() => CloseSelf()"
+        class="sub-text">&times;</button>
+    </div>
+</div>
+
+@code {
+    [Inject]
+    private INotificationService? NotifSrvc { get; set; }
+
+    private bool IsActive { get; set; }
+
+    private string? Message { get; set; }
+
+    private string? BgColorClass { get; set; }
+
+    private System.Timers.Timer? Timer { get; set; }
+
+    protected override void OnInitialized()
+    {
+        NotifSrvc!.SetOnNotifyHandler(InitNotification);
+    }
+
+    private void CloseSelf()
+    {
+        IsActive = false;
+    }
+
+    private void InitNotification(object? sender, NotificationEventArgs args)
+    {
+        IsActive = true;
+
+        SetAutoClose();
+
+        FormulateMessage(args.Command, args.State);
+
+        StateHasChanged();
+    }
+
+    private void SetAutoClose()
+    {
+        Timer = new System.Timers.Timer
+            {
+                AutoReset = false,
+                Interval = 3000
+            };
+
+        Timer.Elapsed += ElapsedTimerMethod;
+
+        Timer.Start();
+    }
+
+    private async void ElapsedTimerMethod(object? sender, System.Timers.ElapsedEventArgs args)
+    {
+        await InvokeAsync(() =>
+        {
+            CloseSelf();
+
+            StateHasChanged();
+        });
+    }
+
+    private void FormulateMessage(CommandEnum command, NotificationStateEnum state)
+    {
+        string subject = "";
+        string adverb = "";
+
+        switch (command)
+        {
+            case CommandEnum.Create:
+                subject = "Create";
+                if (state == NotificationStateEnum.Cancelled)
+                    subject = "Creating";
+                if (state == NotificationStateEnum.Success)
+                    subject = "Created";
+                break;
+            case CommandEnum.Update:
+                subject = "Update";
+                if (state == NotificationStateEnum.Cancelled)
+                    subject = "Updating";
+                if (state == NotificationStateEnum.Success)
+                    subject = "Updated";
+                break;
+            case CommandEnum.Delete:
+                subject = "Delete";
+                if (state == NotificationStateEnum.Cancelled)
+                    subject = "Deleting";
+                if (state == NotificationStateEnum.Success)
+                    subject = "Deleted";
+                break;
+        }
+
+        switch (state)
+        {
+            case NotificationStateEnum.Success:
+                adverb = "Successfully";
+                BgColorClass = "success-bg";
+                break;
+            case NotificationStateEnum.Failed:
+                adverb = "Failed";
+                BgColorClass = "failed-bg";
+                break;
+            case NotificationStateEnum.Cancelled:
+                adverb = "Cancelled";
+                BgColorClass = "canceled-bg";
+                break;
+        }
+
+        if (state == NotificationStateEnum.Failed)
+            Message = $"{adverb} to {subject}!";
+        else
+            Message = $"{subject} {adverb}!";
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        NotifSrvc!.UnsetOnNotifyHandler(InitNotification);
+
+        Message = null;
+        BgColorClass = null;
+
+        if (Timer != null)
+        {
+            Timer.Elapsed -= ElapsedTimerMethod;
+            Timer.Dispose();
+        }
+
+        return ValueTask.CompletedTask;
+    }
+}

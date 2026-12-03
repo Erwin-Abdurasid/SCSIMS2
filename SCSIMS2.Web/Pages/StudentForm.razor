@@ -1,0 +1,316 @@
+﻿@page "/students/form/{id:int?}"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.STUDENTS</PageTitle>
+
+<BackComponent />
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+    <br />
+}
+
+<h3>Student Form</h3>
+<br />
+
+@if (StudentData == null)
+{
+    <div class="just-text">Loading...</div>
+}
+else
+{
+    <EditForm id="custom-form" FormName="student-name" Model="StudentData" OnValidSubmit="SetStudentDataToPostAsync">
+        <DataAnnotationsValidator></DataAnnotationsValidator>
+        <div>
+            <InputNumber @bind-Value="StudentData!.StudentId" hidden />
+        </div>
+        <div class="form-group">
+            <div>
+                <label>First Name:</label>
+            </div>
+            <div>
+                <InputText id="input_1" @bind-Value="StudentData!.FirstName"
+                @onkeydown="(args) => KeyClicked(args, 0)" />
+                <ValidationMessage For="() => StudentData!.FirstName" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Last Name:</label>
+            </div>
+            <div>
+                <InputText id="input_2" @bind-Value="StudentData!.LastName"
+                @onkeydown="(args) => KeyClicked(args, 1)" />
+                <ValidationMessage For="() => StudentData!.LastName" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Gender:</label>
+            </div>
+            <div>
+                <InputCheckbox id="input_3" @bind-Value="StudentData!.Gender"
+                @onkeydown="(args) => KeyClicked(args, 2)" />
+                <ValidationMessage For="() => StudentData!.Gender" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Date of Birth:</label>
+            </div>
+            <div>
+                <InputDate id="input_4" @bind-Value="StudentData!.DOB"
+                @onkeydown="(args) => KeyClicked(args, 3)" />
+                <ValidationMessage For="() => StudentData!.DOB" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Phone Number:</label>
+            </div>
+            <div>
+                <InputText id="input_5" @bind-Value="StudentData!.PhoneNumber"
+                @onkeydown="(args) => KeyClicked(args, 4)" />
+                <ValidationMessage For="() => StudentData!.PhoneNumber" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Email:</label>
+            </div>
+            <div>
+                <InputText id="input_6" @bind-Value="StudentData!.Email"
+                @onkeydown="(args) => KeyClicked(args, 5)" />
+                <ValidationMessage For="() => StudentData!.Email" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Address:</label>
+            </div>
+            <div>
+                <InputText id="input_7" @bind-Value="StudentData!.Address"
+                @onkeydown="(args) => KeyClicked(args, 6)" />
+                <ValidationMessage For="() => StudentData!.Address" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Guardian Name:</label>
+            </div>
+            <div>
+                <InputText id="input_8" @bind-Value="StudentData!.GuardianName"
+                @onkeydown="(args) => KeyClicked(args, 7)" />
+                <ValidationMessage For="() => StudentData!.GuardianName" />
+            </div>
+        </div>
+        <div class="form-group">
+            <div>
+                <label>Admission Date:</label>
+            </div>
+            <div>
+                <InputDate id="input_9" @bind-Value="StudentData!.AdmissionDate"
+                @onkeydown="(args) => KeyClicked(args, 8)" />
+                <ValidationMessage For="() => StudentData!.AdmissionDate" />
+            </div>
+        </div>
+        <div>
+            <InputDate @bind-Value="StudentData!.CurrentYear" hidden />
+        </div>
+        <div>
+            <button id="submit_button" type="submit"
+            @onkeydown="(args) => KeyClicked(args, 9)">
+                @SubmitName
+            </button>
+        </div>
+    </EditForm>
+    <br />
+}
+
+@code {
+    private string? ErrorMessage { get; set; }
+
+    private string? SubmitName = "Create";
+
+    private string? ArrowDownKey = "ArrowDown";
+
+    private string? ArrowUpKey = "ArrowUp";
+
+    private string[]? inputIds =
+    {
+            "input_1",
+            "input_2",
+            "input_3",
+            "input_4",
+            "input_5",
+            "input_6",
+            "input_7",
+            "input_8",
+            "input_9",
+            "submit_button"
+    };
+
+    private CancellationTokenSource? CancellationTokenSource { get; set; }
+
+    [Parameter]
+    public int? Id { get; set; }
+
+    [SupplyParameterFromForm(FormName = "student-name")]
+    private UpdateAndAddStudentDTO? StudentData { get; set; }
+
+    [Inject]
+    private IFocusSetterService? FocusSetter { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    [Inject]
+    private IStudentDataService? StudentSrvc { get; set; }
+
+    [Inject]
+    private INotificationService? NotifSrvc { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        CancellationTokenSource = new CancellationTokenSource();
+
+        await SetMainBodyFooter();
+        await SetStudentDataAsync(CancellationTokenSource.Token);
+    }
+
+    protected async override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await InitElementsFocus();
+        }
+    }
+
+    private async Task SetStudentDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            StudentData ??= new UpdateAndAddStudentDTO
+                {
+                    CurrentYear = DateTime.Now,
+                    AdmissionDate = DateTime.Now,
+                    DOB = DateTime.Now,
+                    Address = "",
+                    Email = "",
+                    FirstName = "",
+                    GuardianName = "",
+                    LastName = "",
+                    PhoneNumber = ""
+                };
+
+            if (Id.HasValue)
+            {
+                SubmitName = "Update";
+
+                StudentData = (await StudentSrvc!.GetDatumAsync(Id.Value, cancellationToken))
+                    .ToUpdateAndAddStudentDTO();
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.SetMainBodyFooterMessage("Student Form");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private Task InitElementsFocus()
+    {
+        FocusSetter?.FocusElement(inputIds?.ElementAt(0) ?? "");
+
+        return Task.CompletedTask;
+    }
+
+    private async Task SetStudentDataToPostAsync()
+    {
+        CancellationToken token = CancellationTokenSource!.Token;
+
+        try
+        {
+            if (!Id.HasValue)
+            {
+                await StudentSrvc!.AddDatumAsync(StudentData!, token);
+
+                NotifSrvc!.OnNotifyHandler(CommandEnum.Create, NotificationStateEnum.Success);
+            }
+            else
+            {
+                await StudentSrvc!.UpdateDatumAsync(Id.Value, StudentData!, token);
+
+                NotifSrvc!.OnNotifyHandler(CommandEnum.Update, NotificationStateEnum.Success);
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+
+            if (!Id.HasValue)
+            {
+                NotifSrvc!.OnNotifyHandler(CommandEnum.Create, NotificationStateEnum.Failed);
+            }
+            else
+            {
+                NotifSrvc!.OnNotifyHandler(CommandEnum.Update, NotificationStateEnum.Failed);
+            }
+        }
+    }
+
+    private void KeyClicked(KeyboardEventArgs args, int index)
+    {
+        if (args.Key == ArrowDownKey)
+        {
+            if (index < inputIds?.Length - 1)
+            {
+                FocusSetter?.FocusElement(inputIds?.ElementAt(index + 1) ?? "");
+            }
+        }
+        else if (args.Key == ArrowUpKey)
+        {
+            if (index > 0)
+            {
+                FocusSetter?.FocusElement(inputIds?.ElementAt(index - 1) ?? "");
+            }
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (CancellationTokenSource != null)
+        {
+            CancellationTokenSource?.Cancel();
+            CancellationTokenSource?.Dispose();
+        }
+
+        ErrorMessage = null;
+        SubmitName = null;
+        ArrowDownKey = null;
+        ArrowUpKey = null;
+
+        if (inputIds != null || inputIds?.Any() == true)
+            inputIds = null;
+
+        Id = null;
+
+        if (StudentData != null) StudentData = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

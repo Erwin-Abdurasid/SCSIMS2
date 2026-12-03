@@ -1,0 +1,35 @@
+﻿#student-page-container {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+#student-prof-img img {
+    border-radius: 10px;
+    height: 250px;
+    width: 250px;
+}
+
+@media (max-width: 769px) {
+    #student-page-container {
+        flex-direction: column-reverse;
+    }
+
+    #student-prof-img img {
+        height: 200px;
+        width: 200px;
+    }
+}
+
+@media (max-width: 426px) {
+    #student-prof-img {
+        display: flex;
+        justify-content: center;
+    }
+
+    #student-prof-img img {
+        height: 100px;
+        width: 100px;
+    }
+}

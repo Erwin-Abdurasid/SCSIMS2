@@ -1,0 +1,102 @@
+﻿@inherits LayoutComponentBase
+@implements IAsyncDisposable
+
+<div id="main-layout"
+style="background-image: url('/img/computer - pngegg.png')">
+    <div id="logo-container">
+        <div id="logo">
+            <div class="sub-text color-screen-2">SCSIMS&nbsp;2</div>
+            <img class="logo-img" src="/icons/TWLogo.png" alt="Logo" />
+            <div class="sub-text color-screen-1">@GetCurrentYear()</div>
+        </div>
+    </div>
+    <div id="main-container">
+        <div class="box b1" @onclick="LinkClicked" role="button" title="Profile">
+            <NavLink class="circle-link" href="/profile" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/profile-svgrepo-com.svg" alt="Profile Logo" />
+                <span>Profile</span>
+            </NavLink>
+        </div>
+        <div class="box b2" @onclick="LinkClicked" role="button" title="Students">
+            <NavLink class="circle-link" href="/students" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/white-hacker-male-svgrepo-com.svg" alt="Student Logo" />
+                <span>Students</span>
+            </NavLink>
+        </div>
+        <div class="box b3" @onclick="LinkClicked" role="button" title="Courses">
+            <NavLink ActiveClass="" class="circle-link" href="/courses" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/syllabus-svgrepo-com.svg" alt="Syllabus Logo" />
+                <span>Courses</span>
+            </NavLink>
+        </div>
+        <div class="box b4" @onclick="LinkClicked" role="button" title="Grades">
+            <NavLink class="circle-link" href="/grades" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/grade-a-plus-svgrepo-com.svg" alt="Grade Logo" />
+                <span>Grades</span>
+            </NavLink>
+        </div>
+        <div class="box b5" @onclick="LinkClicked" role="button" title="Attendance">
+            <NavLink class="circle-link" href="/attendance" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/raise-hand-svgrepo-com.svg" alt="Attendance Logo" />
+                <span>Attendance</span>
+            </NavLink>
+        </div>
+        <div class="box b6" @onclick="LinkClicked" role="button" title="Fees">
+            <NavLink class="circle-link" href="/fees" Match="NavLinkMatch.All">
+                <img class="logo-img" src="/svg/tax-accountant-fee-svgrepo-com.svg" alt="Payment Logo" />
+                <span>Fees</span>
+            </NavLink>
+        </div>
+    </div>
+    <div id="main-body" class="@(IsMainBodyActive != null && IsMainBodyActive.Value ? "active" : "")">
+        <div id="main-body-header">
+            <button id="close-btn" @onclick="LinkUnclicked" class="sub-text">&times;</button>
+        </div>
+        <div id="main-body-body">
+            @Body
+        </div>
+        <div id="main-body-footer">
+            <MainBodyFooterComponent />
+        </div>
+    </div>
+</div>
+
+<MessageModalComponent />
+
+<NotificationComponent />
+
+@code {
+    private bool? IsMainBodyActive { get; set; }
+
+    [Inject]
+    private NavigationManager? Navigation { get; set; }
+
+    protected override void OnInitialized()
+    {
+        IsMainBodyActive ??= false;
+    }
+
+    private void LinkClicked()
+    {
+        IsMainBodyActive = true;
+    }
+
+    private void LinkUnclicked()
+    {
+        IsMainBodyActive = false;
+
+        Navigation?.NavigateTo("/");
+    }
+
+    private int GetCurrentYear()
+    {
+        return DateTime.Now.Year;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        IsMainBodyActive = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

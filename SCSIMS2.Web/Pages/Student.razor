@@ -1,0 +1,199 @@
+﻿@page "/students/{id:int}"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.STUDENTS</PageTitle>
+
+<BackComponent />
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+}
+else if (StudentData == null)
+{
+    <div class="just-text">Loading...</div>
+}
+else
+{
+    <div id="student-page-container">
+        <div>
+            <DataTableComponent>
+                <TableRows>
+                    <tr>
+                        <td>ID:</td>
+                        <td></td>
+                        <td>@($"{StudentData.StudentId}".PadLeft(5, '0'))</td>
+                    </tr>
+                    <tr>
+                        <td>Name:</td>
+                        <td></td>
+                        <td>@(StudentData.FirstName)&nbsp;@(StudentData.LastName)</td>
+                    </tr>
+                    <tr>
+                        <td>Year&nbsp;Level:</td>
+                        <td></td>
+                        <td>@CurrentYearLevel(StudentData.AdmissionDate.Year, StudentData.CurrentYear.Year)</td>
+                    </tr>
+                    <tr>
+                        <td>Gender:</td>
+                        <td></td>
+                        <td>@(StudentData.Gender == true ? "Male" : "Female")</td>
+                    </tr>
+                    <tr>
+                        <td>Date&nbsp;of&nbsp;Birth:</td>
+                        <td></td>
+                        <td>@HtmlParser?.MarkupParser(StudentData.DOB.ToLongDateString().Replace(" ", "&nbsp;"))</td>
+                    </tr>
+                    <tr>
+                        <td>Contact&nbsp;Number:</td>
+                        <td></td>
+                        <td>@StudentData.PhoneNumber</td>
+                    </tr>
+                    <tr>
+                        <td>Email&nbsp;Address:</td>
+                        <td></td>
+                        <td>@StudentData.Email</td>
+                    </tr>
+                    <tr>
+                        <td>Address:</td>
+                        <td></td>
+                        <td>@HtmlParser?.MarkupParser(StudentData.Address.Replace(" ", "&nbsp;"))</td>
+                    </tr>
+                    <tr>
+                        <td>Guardian:</td>
+                        <td></td>
+                        <td>@HtmlParser?.MarkupParser(StudentData.GuardianName.Replace(" ", "&nbsp;"))</td>
+                    </tr>
+                    <tr>
+                        <td>Admission&nbsp;Date:</td>
+                        <td></td>
+                        <td>@HtmlParser?.MarkupParser(StudentData.AdmissionDate.ToLongDateString().Replace(" ", "&nbsp;"))</td>
+                    </tr>
+                    <tr>
+                        <td>Degree&nbsp;Name:</td>
+                        <td></td>
+                        <td>
+                            @HtmlParser?.MarkupParser(StudentData.DegreeName.Replace(" ", "&nbsp;"))&nbsp;@(!string.IsNullOrWhiteSpace(StudentData.DegreeAbbr) ? $"({StudentData.DegreeAbbr})" : "")
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Degree&nbsp;Type:</td>
+                        <td></td>
+                        <td>
+                            @HtmlParser?.MarkupParser(StudentData.DegreeType.Replace(" ", "&nbsp;"))
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Required&nbsp;Credits:</td>
+                        <td></td>
+                        <td>
+                            @StudentData.RequiredCredits
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Duration:</td>
+                        <td></td>
+                        <td>
+                            @(StudentData.Duration == 0 ? "" : StudentData.Duration)
+                        </td>
+                    </tr>
+                    <tr>
+                        <td>Department&nbsp;Name:</td>
+                        <td></td>
+                        <td>
+                            @HtmlParser?.MarkupParser(StudentData.DepartmentName.Replace(" ", "&nbsp;"))
+                        </td>
+                    </tr>
+                </TableRows>
+            </DataTableComponent>
+        </div>
+        <div>
+            <div id="student-prof-img">
+                <img src="/uploadedImg/default.png" alt="Profile Photo" />
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    [Inject]
+    private IConfiguration? Config { get; set; }
+
+    [Inject]
+    private IStudentDataService? StudentSrvc { get; set; }
+
+    [Inject]
+    private IHTMLParserService? HtmlParser { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private StudentDTO? StudentData { get; set; }
+
+    private CancellationTokenSource? CancellationTokenSource { get; set; }
+
+    protected override async Task OnParametersSetAsync()
+    {
+        CancellationTokenSource = new CancellationTokenSource();
+
+        await SetMainBodyFooter(Id);
+        await SetStudentDatumAsync(Id, CancellationTokenSource.Token);
+    }
+
+    private async Task SetStudentDatumAsync(int id, CancellationToken cancellationToken)
+    {
+        try
+        {
+            StudentData = await StudentSrvc!.GetDatumAsync(id, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private Task SetMainBodyFooter(int id)
+    {
+        try
+        {
+            MainBodyMngrSrvc?
+                .SetMainBodyFooterMessage($"The Information of Student {($"{id}".PadLeft(5, '0'))}");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private int CurrentYearLevel(int admissionYr, int currentYr)
+    {
+        string isAdmissionBeforeSchoolYear = Config?["IsAdmissionBeforeSchoolYear"] ?? "true";
+
+        if (bool.Parse(isAdmissionBeforeSchoolYear))
+            return currentYr - admissionYr;
+        else
+            return (currentYr - admissionYr) + 1;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (CancellationTokenSource != null)
+        {
+            CancellationTokenSource?.Cancel();
+            CancellationTokenSource?.Dispose();
+        }
+
+        ErrorMessage = null;
+
+        if (StudentData != null) StudentData = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

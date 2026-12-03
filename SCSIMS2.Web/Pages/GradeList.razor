@@ -1,0 +1,147 @@
+﻿@page "/grades"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.GRADES</PageTitle>
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+}
+else if (GradeData == null)
+{
+    <div class="just-text">Loading...</div>
+}
+else if (GradeData.Count == 0)
+{
+    <div class="just-text">Empty</div>
+}
+else
+{
+    <TableComponent>
+        <THead>
+            <tr>
+                <th class="custom-data-header"></th>
+                <th class="custom-data-header">
+                    @if (IsMarkedAll)
+                    {
+                        <img class="click-img" @onclick="MarkedAndUnmarkedAll"
+                        src="/svg/checkbox-selected-svgrepo-com.svg" alt="Unmark All" title="Unmark all" />
+                    }
+                    else
+                    {
+                        <img class="click-img" @onclick="MarkedAndUnmarkedAll"
+                        src="/svg/checkbox-svgrepo-com.svg" alt="Mark All" title="Mark all for deletion" />
+                    }
+                </th>
+                <th class="custom-data-header"></th>
+                <th class="custom-data-header">Grade&nbsp;ID</th>
+                <th class="custom-data-header">Semester</th>
+                <th class="custom-data-header">Grade</th>
+                <th class="custom-data-header">GPA</th>
+            </tr>
+        </THead>
+        <TBody>
+            @foreach (GradeListDTO datum in GradeData)
+            {
+                <tr>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/view-svgrepo-com.svg" alt="View" title="View Grade" />
+                    </td>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/delete-1487-svgrepo-com.svg" alt="Delete" title="Delete Grade" />
+                    </td>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit Grade" />
+                    </td>
+                    <td class="custom-data">@($"{datum.GradeId}".PadLeft(5, '0'))</td>
+                    <td class="custom-data">@HtmlParser?.MarkupParser(datum.Semester.Replace(" ", "&nbsp;"))</td>
+                    <td class="custom-data">@datum.ActualGrade</td>
+                    <td class="custom-data">@(datum.GPA == 0 ? "" : datum.GPA)</td>
+                </tr>
+            }
+        </TBody>
+    </TableComponent>
+}
+
+@code {
+    private string? ErrorMessage { get; set; }
+
+    [Inject]
+    private NavigationManager? NavMngr { get; set; }
+
+    [Inject]
+    private IHTMLParserService? HtmlParser { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    [Inject]
+    private IGradeDataService? GradeSrvc { get; set; }
+
+    private bool IsMarkedAll { get; set; }
+
+    private List<GradeListDTO>? GradeData { get; set; }
+
+    private CancellationTokenSource? CancellationTokenSource { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        CancellationTokenSource = new CancellationTokenSource();
+
+        await SetMainBodyFooter();
+        await SetGradeListDataAsync(CancellationTokenSource.Token);
+    }
+
+    private async Task SetGradeListDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            GradeData = await GradeSrvc!.GetAllDataAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.MainBodyFooterMessageBuilder(new MainBodyFooterModel
+            {
+                UriPath = NavMngr?.ToBaseRelativePath(NavMngr.Uri)
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void MarkedAndUnmarkedAll(MouseEventArgs args)
+    {
+        IsMarkedAll = !IsMarkedAll;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (CancellationTokenSource != null)
+        {
+            CancellationTokenSource?.Cancel();
+            CancellationTokenSource?.Dispose();
+        }
+
+        ErrorMessage = null;
+
+        if (GradeData != null || GradeData?.Any() == true)
+        {
+            GradeData.Clear();
+            GradeData = null;
+        }
+
+        return ValueTask.CompletedTask;
+    }
+}

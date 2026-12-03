@@ -1,0 +1,364 @@
+﻿#main-layout {
+    height: 100vh;
+    width: 100vw;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-attachment: fixed;
+    position: fixed;
+}
+
+#logo-container {
+    position: absolute;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+}
+
+.color-screen-1 {
+    color: #b1bec5;
+    font-weight: bolder;
+}
+
+.color-screen-2 {
+    color: #939a9d;
+    font-weight: bolder;
+}
+
+#logo-container > #logo {
+    position: absolute;
+    height: 9rem;
+    width: 9rem;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+}
+
+#logo-container > #logo > a {
+    cursor: pointer;
+}
+
+#logo-container > #logo > .logo-img {
+    width: 75px;
+    height: 75px;
+}
+
+#main-container {
+    display: flex;
+    z-index: 2;
+    justify-content: center;
+    align-items: center;
+    height: 100%;
+    width: 100%;
+    position: relative;
+}
+
+#main-container > .box {
+    height: 10rem;
+    width: 10rem;
+    border-radius: 50%;
+    color: white;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.3), -5px -5px 5px rgba(0, 0, 0, 0.3), -5px 5px 5px rgba(0, 0, 0, 0.3), 5px -5px 5px rgba(0, 0, 0, 0.3);
+    background-color: #263b24;
+    position: relative;
+    margin: 0 10px;
+    cursor: pointer;
+}
+
+#main-container > .box.b1 {
+}
+
+#main-container > .box.b2 {
+    top: -150px;
+}
+
+#main-container > .box.b3 {
+    top: -200px;
+}
+
+#main-container > .box.b4 {
+    top: -200px;
+}
+
+#main-container > .box.b5 {
+    top: -150px;
+}
+
+#main-container > .box.b6 {
+}
+
+#main-container > .box:hover {
+    transform: scale(1.1);
+    background-color: #597456;
+}
+
+#main-container > .box .logo-img {
+    height: 100px;
+    width: 100px;
+    transition: transform 500ms ease-out;
+}
+
+#main-container > .box:hover .logo-img {
+    transform: scale(1.2);
+}
+
+#main-container > .box span {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    font-size: 1rem;
+}
+
+#main-body {
+    position: absolute;
+    z-index: 3;
+    height: 0;
+    width: 90%;
+    top: 50%;
+    left: 5%;
+    transform: none;
+    background-color: rgba(0, 0, 0, 0.8);
+    color: #0f0;
+    backdrop-filter: blur(5px);
+    border-radius: 10px;
+    transition: height 500ms ease-in, top 500ms ease-in;
+    box-shadow: 1px 5px 5px rgba(0, 0, 0, 0.3), -1px -1px 5px rgba(0, 0, 0, 0.3);
+}
+
+#main-body.active {
+    height: 90%;
+    top: 5%;
+    transition: height 500ms ease-in, top 500ms ease-in;
+}
+
+#main-body > #main-body-header {
+    display: none;
+    position: absolute;
+    top: 0;
+    width: 100%;
+    height: 3%;
+    z-index: 5;
+}
+
+#main-body.active > #main-body-header {
+    display: block;
+}
+
+#main-body > #main-body-header > #close-btn {
+    float: right;
+    border: none;
+    background: none;
+    color: crimson;
+    padding: 3px 6px;
+    cursor: pointer;
+    font-size: 1rem;
+}
+
+#main-body > #main-body-header > #close-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#main-body > #main-body-body {
+    display: none;
+    position: absolute;
+    top: 3%;
+    width: 100%;
+    height: 94%;
+    z-index: 4;
+    padding: 2rem;
+    overflow: scroll;
+    scrollbar-width: none;
+}
+
+#main-body.active > #main-body-body {
+    display: block;
+}
+
+#main-body > #main-body-footer {
+    display: none;
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    height: 3%;
+    z-index: 5;
+    text-align: center;
+}
+
+#main-body.active > #main-body-footer {
+    display: block;
+}
+
+@media (max-width: 1025px) {
+    #main-container > .box {
+        height: 8rem;
+        width: 8rem;
+    }
+
+    #main-container > .box .logo-img {
+        height: 80px;
+        width: 80px;
+    }
+
+    #main-container > .box span {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 935px) {
+    #main-container > .box {
+        height: 7rem;
+        width: 7rem;
+    }
+
+    #main-container > .box .logo-img {
+        height: 70px;
+        width: 70px;
+    }
+
+    #main-container > .box span {
+        font-size: 0.7rem;
+    }
+}
+
+@media (max-width: 769px) {
+    #logo-container > #logo > .logo-img {
+        width: 50px;
+        height: 50px;
+    }
+
+    #main-container > .box {
+        height: 6rem;
+        width: 6rem;
+    }
+
+    #main-container > .box.b1 {
+    }
+
+    #main-container > .box.b2 {
+        top: -100px;
+    }
+
+    #main-container > .box.b3 {
+        top: -150px;
+    }
+
+    #main-container > .box.b4 {
+        top: -150px;
+    }
+
+    #main-container > .box.b5 {
+        top: -100px;
+    }
+
+    #main-container > .box.b6 {
+    }
+
+    #main-container > .box .logo-img {
+        height: 60px;
+        width: 60px;
+    }
+
+    #main-container > .box span {
+        font-size: 0.6rem;
+    }
+}
+
+@media (max-width: 694px) {
+    #main-container > .box {
+        height: 5rem;
+        width: 5rem;
+        margin: 0 5px;
+    }
+
+    #main-container > .box .logo-img {
+        height: 50px;
+        width: 50px;
+    }
+
+    #main-container > .box span {
+        font-size: 0.5rem;
+    }
+}
+
+@media (max-width: 542px) {
+    #main-container > .box {
+        height: 4rem;
+        width: 4rem;
+    }
+
+    #main-container > .box .logo-img {
+        height: 40px;
+        width: 40px;
+    }
+
+    #main-container > .box span {
+        font-size: 0.4rem;
+    }
+}
+
+@media (max-width: 426px) {
+    #logo-container > #logo > .logo-img {
+        width: 25px;
+        height: 25px;
+    }
+
+    #main-container > .box {
+        height: 3rem;
+        width: 3rem;
+    }
+
+    #main-container > .box.b1 {
+    }
+
+    #main-container > .box.b2 {
+        top: -70px;
+    }
+
+    #main-container > .box.b3 {
+        top: -100px;
+    }
+
+    #main-container > .box.b4 {
+        top: -100px;
+    }
+
+    #main-container > .box.b5 {
+        top: -70px;
+    }
+
+    #main-container > .box.b6 {
+    }
+
+    #main-container > .box .logo-img {
+        height: 30px;
+        width: 30px;
+    }
+
+    #main-container > .box span {
+        display: none;
+    }
+
+    #main-body > #main-body-header > #close-btn {
+        font-size: 0.6rem;
+    }
+
+    #main-body > #main-body-body {
+        padding: 1rem;
+    }
+}
+
+@media (max-width: 346px) {
+    #main-container > .box {
+        height: 2.5rem;
+        width: 2.5rem;
+    }
+
+    #main-container > .box .logo-img {
+        height: 25px;
+        width: 25px;
+    }
+}

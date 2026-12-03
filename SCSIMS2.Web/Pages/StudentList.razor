@@ -1,0 +1,200 @@
+﻿@page "/students"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.STUDENTS</PageTitle>
+
+<button class="btn-add" @onclick="() => AddStudent()">Add Student</button>
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+}
+else if (StudentData == null)
+{
+    <div class="just-text">Loading...</div>
+}
+else if (StudentData.Count == 0)
+{
+    <div class="just-text">Empty</div>
+}
+else
+{
+    <TableComponent>
+        <THead>
+            <tr>
+                <th class="custom-data-header"></th>
+                <th class="custom-data-header">
+                    @if (IsMarkedAll)
+                    {
+                        <img class="click-img" @onclick="MarkedAndUnmarkedAll"
+                        src="/svg/checkbox-selected-svgrepo-com.svg" alt="Unmark All" title="Unmark all" />
+                    }
+                    else
+                    {
+                        <img class="click-img" @onclick="MarkedAndUnmarkedAll"
+                        src="/svg/checkbox-svgrepo-com.svg" alt="Mark All" title="Mark all for deletion" />
+                    }
+                </th>
+                <th class="custom-data-header"></th>
+                <th class="custom-data-header">Student&nbsp;ID</th>
+                <th class="custom-data-header">Student&nbsp;Name</th>
+                <th class="custom-data-header">Gender</th>
+                <th class="custom-data-header">Address</th>
+            </tr>
+        </THead>
+        <TBody>
+            @foreach (StudentListDTO datum in StudentData)
+            {
+                <tr>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/view-svgrepo-com.svg" alt="View" title="View Student"
+                        @onclick="() => ViewStudent(datum.StudentId)" />
+                    </td>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/delete-profile-svgrepo-com.svg" alt="Delete" title="Delete Student"
+                        @onclick="() => OpenMessageModal(datum.StudentId)" />
+                    </td>
+                    <td class="custom-data">
+                        <img class="click-img" src="/svg/edit-2-svgrepo-com.svg" alt="Edit" title="Edit Student"
+                        @onclick="() => EditStudent(datum.StudentId)" />
+                    </td>
+                    <td class="custom-data">@($"{datum.StudentId}".PadLeft(5, '0'))</td>
+                    <td class="custom-data">@(datum.FirstName)&nbsp;@(datum.LastName)</td>
+                    <td class="custom-data">@(datum.Gender == true ? "Male" : "Female")</td>
+                    <td class="custom-data">@HtmlParser?.MarkupParser(datum.Address.Replace(" ", "&nbsp;"))</td>
+                </tr>
+            }
+        </TBody>
+    </TableComponent>
+}
+
+@code {
+    [Inject]
+    private IStudentDataService? StudentSrvc { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    [Inject]
+    public NavigationManager? NavMngr { get; set; }
+
+    [Inject]
+    private IHTMLParserService? HtmlParser { get; set; }
+
+    [Inject]
+    private IMessageModalService? MessModeSrvc { get; set; }
+
+    [Inject]
+    private INotificationService? NotifSrvc { get; set; }
+
+    private string? ErrorMessage { get; set; }
+
+    private List<StudentListDTO>? StudentData { get; set; }
+
+    private bool IsMarkedAll { get; set; }
+
+    private CancellationTokenSource? CancellationTokenSource { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        CancellationTokenSource = new CancellationTokenSource();
+
+        await SetMainBodyFooter();
+        await SetStudentListDataAsync(CancellationTokenSource.Token);
+    }
+
+    private async Task SetStudentListDataAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            StudentData = await StudentSrvc!.GetAllDataAsync(cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.MainBodyFooterMessageBuilder(new MainBodyFooterModel
+            {
+                UriPath = NavMngr?.ToBaseRelativePath(NavMngr.Uri)
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    private void MarkedAndUnmarkedAll()
+    {
+        IsMarkedAll = !IsMarkedAll;
+    }
+
+    private void ViewStudent(int studentId)
+    {
+        NavMngr?.NavigateTo($"/students/{studentId}");
+    }
+
+    private void AddStudent()
+    {
+        NavMngr?.NavigateTo($"/students/form");
+    }
+
+    private void EditStudent(int studentId)
+    {
+        NavMngr?.NavigateTo($"/students/form/{studentId}");
+    }
+
+    private void OpenMessageModal(int studentId)
+    {
+        MessModeSrvc?.OnOpeningMessageModal("Delete", "Are you sure you want to delete this?",
+            MessageTypeEnum.CancelAndOK, () => DeleteStudent(studentId));
+    }
+
+    private void DeleteStudent(int studentId)
+    {
+        CancellationToken token = CancellationTokenSource!.Token;
+
+        try
+        {
+            StudentSrvc!.DeleteDatumAsync(studentId, token);
+            StudentData?.Remove(StudentData.First(x => x.StudentId == studentId));
+
+            NotifSrvc!.OnNotifyHandler(CommandEnum.Delete, NotificationStateEnum.Success);
+        }
+        catch
+        {
+            NotifSrvc!.OnNotifyHandler(CommandEnum.Delete, NotificationStateEnum.Failed);
+        }
+        finally
+        {
+            StateHasChanged();
+        }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        if (CancellationTokenSource != null)
+        {
+            CancellationTokenSource?.Cancel();
+            CancellationTokenSource?.Dispose();
+        }
+
+        ErrorMessage = null;
+
+        if (StudentData != null || StudentData?.Any() == true)
+        {
+            StudentData.Clear();
+            StudentData = null;
+        }
+
+        return ValueTask.CompletedTask;
+    }
+}

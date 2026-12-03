@@ -1,0 +1,48 @@
+﻿@page "/profile"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.PROFILE</PageTitle>
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+}
+
+@code {
+    private string? ErrorMessage { get; set; }
+
+    [Inject]
+    private NavigationManager? NavMngr { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        await SetMainBodyFooter();
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.MainBodyFooterMessageBuilder(new MainBodyFooterModel
+            {
+                UriPath = NavMngr?.ToBaseRelativePath(NavMngr.Uri)
+            });
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

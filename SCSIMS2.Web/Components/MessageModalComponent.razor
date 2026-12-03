@@ -1,0 +1,76 @@
+﻿@implements IAsyncDisposable
+
+<div id="mess-modal" class="@(IsActive ? "active" : "")">
+    <div class="mess-modal-title">@Title</div>
+    <div class="mess-modal-body">@Message</div>
+    <div class="mess-modal-btn">
+        @if (MessageType == MessageTypeEnum.CancelAndOK)
+        {
+            <button @onclick="() => ToggleSelf()">Cancel</button>
+        }
+        <button @onclick="() => OK()">OK</button>
+    </div>
+</div>
+
+<div class="screen @(IsActive ? "active" : "")"></div>
+
+@code {
+    [Inject]
+    private IMessageModalService? MessModeSrvc { get; set; }
+
+    private string? Title { get; set; }
+
+    private string? Message { get; set; }
+
+    private MessageTypeEnum MessageType { get; set; }
+
+    private Action? OnOKClicked { get; set; }
+
+    private bool IsActive { get; set; }
+
+    protected override void OnInitialized()
+    {
+        MessModeSrvc!.SetOnOpenMessageModalHandler(OpenMessageModal);
+    }
+
+    private void ToggleSelf()
+    {
+        IsActive = !IsActive;
+    }
+
+    private void OK()
+    {
+        if (MessageType == MessageTypeEnum.CancelAndOK)
+        {
+            OnOKClicked?.Invoke();
+            ToggleSelf();
+        }
+        else
+        {
+            ToggleSelf();
+        }
+    }
+
+    private void OpenMessageModal(object? sender, MessageModalEventArgs args)
+    {
+        Title = args.Title;
+        Message = args.Message;
+        MessageType = args.MessageType;
+        OnOKClicked = args.OnOKClicked;
+
+        ToggleSelf();
+
+        StateHasChanged();
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        MessModeSrvc!.UnsetOnOpenMessageModalHandler(OpenMessageModal);
+
+        Title = null;
+        Message = null;
+        OnOKClicked = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

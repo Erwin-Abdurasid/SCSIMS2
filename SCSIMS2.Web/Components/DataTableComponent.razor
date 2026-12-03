@@ -1,0 +1,17 @@
+﻿@implements IAsyncDisposable
+
+<table id="custom-datatable">
+    @TableRows
+</table>
+
+@code {
+    [Parameter]
+    public RenderFragment? TableRows { get; set; }
+
+    public ValueTask DisposeAsync()
+    {
+        TableRows = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

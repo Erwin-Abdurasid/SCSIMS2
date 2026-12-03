@@ -1,0 +1,26 @@
+﻿@implements IAsyncDisposable
+
+<table id="custom-table">
+    <thead>
+        @THead
+    </thead>
+    <tbody>
+        @TBody
+    </tbody>
+</table>
+
+@code {
+    [Parameter]
+    public RenderFragment? THead { get; set; }
+
+    [Parameter]
+    public RenderFragment? TBody { get; set; }
+
+    public ValueTask DisposeAsync()
+    {
+        THead = null;
+        TBody = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

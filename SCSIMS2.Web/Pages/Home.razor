@@ -1,0 +1,50 @@
+﻿@page "/"
+@implements IAsyncDisposable
+
+<PageTitle>@TitleConstants.HOME</PageTitle>
+
+@if (ErrorMessage != null)
+{
+    <div class="just-text error-msg">Error: @ErrorMessage</div>
+    <br />
+}
+
+<h1>Secret Page</h1>
+<br />
+
+<ul id="secret-nav-list">
+    <li><a class="secret-nav" href="/about">About Page</a></li>
+</ul>
+
+@code {
+    private string? ErrorMessage { get; set; }
+
+    [Inject]
+    private IMainBodyManagerService? MainBodyMngrSrvc { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SetMainBodyFooter();
+    }
+
+    private Task SetMainBodyFooter()
+    {
+        try
+        {
+            MainBodyMngrSrvc?.SetMainBodyFooterMessage("A page where some tools can be found");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = ex.Message;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        ErrorMessage = null;
+
+        return ValueTask.CompletedTask;
+    }
+}

@@ -1,0 +1,147 @@
+﻿.form-group {
+    margin-bottom: 20px;
+    display: flex;
+}
+
+.form-group div:first-child {
+    width: 15%;
+}
+
+.form-group div:last-child {
+    width: 85%;
+}
+
+#custom-form label {
+    font-size: 0.8rem;
+    color: #0f0;
+}
+
+#custom-form div {
+    font-size: 0.8rem;
+}
+
+#custom-form input[type="text"],
+#custom-form input[type="date"],
+#custom-form input[type="checkbox"] {
+    font-size: 0.8rem;
+    padding: 12px 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    transition: border-color 0.3s ease;
+}
+
+#custom-form button[type="submit"] {
+    padding: 5px 0;
+    border: 1px solid #0f0;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1rem;
+    width: 100%;
+    transition: background-color 0.3s ease;
+    background-color: transparent;
+    color: #0f0;
+}
+
+#custom-form button[type="submit"]:hover {
+    transform: scaleX(1.01) scaleY(1.1);
+}
+
+@media (max-width: 1025px) {
+    .form-group {
+        margin-bottom: 18px;
+    }
+
+    .form-group div:first-child {
+        width: 20%;
+    }
+
+    .form-group div:last-child {
+        width: 80%;
+    }
+
+    #custom-form label {
+        font-size: 0.7rem;
+    }
+
+    #custom-form div {
+        font-size: 0.7rem;
+    }
+
+    #custom-form input[type="text"],
+    #custom-form input[type="date"],
+    #custom-form input[type="checkbox"] {
+        font-size: 0.7rem;
+        padding: 10px 8px;
+    }
+
+    #custom-form button[type="submit"] {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 769px) {
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    .form-group div:first-child {
+        width: 25%;
+    }
+
+    .form-group div:last-child {
+        width: 75%;
+    }
+
+    #custom-form label {
+        font-size: 0.6rem;
+    }
+
+    #custom-form div {
+        font-size: 0.6rem;
+    }
+
+    #custom-form input[type="text"],
+    #custom-form input[type="date"],
+    #custom-form input[type="checkbox"] {
+        font-size: 0.6rem;
+        padding: 9px 7px;
+    }
+
+    #custom-form button[type="submit"] {
+        font-size: 0.8rem;
+    }
+}
+
+@media (max-width: 426px) {
+    .form-group {
+        margin-bottom: 14px;
+    }
+
+    .form-group div:first-child {
+        width: 30%;
+    }
+
+    .form-group div:last-child {
+        width: 70%;
+    }
+
+    #custom-form label {
+        font-size: 0.5rem;
+    }
+
+    #custom-form div {
+        font-size: 0.5rem;
+    }
+
+    #custom-form input[type="text"],
+    #custom-form input[type="date"],
+    #custom-form input[type="checkbox"] {
+        font-size: 0.5rem;
+        padding: 8px 6px;
+    }
+
+    #custom-form button[type="submit"] {
+        font-size: 0.7rem;
+    }
+}
